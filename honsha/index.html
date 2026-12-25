@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グランディハウス 本社 アンケート型ロープレジェネレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F7F4; --grid:#DCE3E2; --ink:#16242E; --ink-60:#5B6B74; --ink-30:#9AA6AC;
+    --line:#C7D0D2; --seal:#B23A2E; --seal-soft:#F0DDD9; --white:#FFFFFF; --soft:#FBFCFB; --radius:2px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);
+    background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px;background-position:-1px -1px;
+    line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 96px}
+  header{padding:44px 0 24px;border-bottom:1px solid var(--ink);margin-bottom:28px}
+  .eyebrow{font-family:"Roboto Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--ink-60);text-transform:uppercase;margin-bottom:12px}
+  h1{font-family:"Zen Old Mincho",serif;font-weight:700;font-size:clamp(26px,4.2vw,40px);line-height:1.25}
+  h1 .thin{color:var(--ink-30)}
+  .lede{margin-top:12px;color:var(--ink-60)}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+  @media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+  .card{background:var(--white);border:1px solid var(--ink);box-shadow:6px 6px 0 rgba(22,36,46,.07);margin-bottom:24px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--ink)}
+  .card-head h2{font-family:"Zen Old Mincho",serif;font-size:18px;font-weight:700}
+  .card-head .no{font-family:"Roboto Mono",monospace;font-size:11px;color:var(--seal);letter-spacing:.12em;margin-right:10px}
+  .card-body{padding:18px 20px}
+  .hint{color:var(--ink-60);font-size:13px}
+
+  /* アンケート表 */
+  .q{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--line)}
+  .q:last-child{border-bottom:none}
+  .q > .ql{background:var(--soft);border-right:1px solid var(--line);padding:12px 14px;font-size:13px;font-weight:700;line-height:1.5}
+  .q > .ql small{display:block;font-weight:400;color:var(--ink-30);font-size:11px;margin-top:2px}
+  .q > .qa{padding:10px 14px;min-width:0}
+  @media(max-width:640px){.q{grid-template-columns:1fr}.q > .ql{border-right:none;border-bottom:1px dashed var(--line)}}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{position:relative;cursor:pointer;user-select:none}
+  .chip input{position:absolute;opacity:0;width:0;height:0}
+  .chip span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;line-height:1.4;background:var(--white);transition:.12s}
+  .chip span b{font-family:"Roboto Mono",monospace;font-weight:500;color:var(--ink-60);margin-right:5px}
+  .chip:hover span{border-color:var(--ink-60)}
+  .chip input:checked + span{border-color:var(--seal);background:var(--seal-soft);color:var(--seal);font-weight:700}
+  .chip input:checked + span b{color:var(--seal)}
+  .chip input:focus-visible + span{outline:2px solid var(--seal);outline-offset:2px}
+
+  input[type=text],input[type=number],textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:6px 9px;min-width:0}
+  input:focus,textarea:focus{outline:2px solid var(--seal);outline-offset:1px;border-color:var(--seal)}
+  input.n{width:72px;text-align:right}
+  input.w{width:100%}
+  textarea{width:100%;min-height:64px;resize:vertical}
+  .inl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+  .inl + .inl{margin-top:8px}
+  .sub{font-size:12px;color:var(--ink-60);min-width:3em}
+
+  /* 主人・奥様 */
+  .persons{display:grid;grid-template-columns:1fr 1fr}
+  .person{padding:16px 20px;min-width:0}
+  .person + .person{border-left:1px solid var(--line)}
+  @media(max-width:760px){.persons{grid-template-columns:1fr}.person + .person{border-left:none;border-top:1px solid var(--line)}}
+  .person h3{font-family:"Zen Old Mincho",serif;font-size:16px;margin-bottom:10px}
+  .pf{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 10px;align-items:center;font-size:13px}
+  .pf > label{color:var(--ink-60);font-size:12px}
+
+  .kid{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+  .btn{font:inherit;cursor:pointer;border-radius:var(--radius);border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 18px;font-size:14px;font-weight:700;letter-spacing:.04em}
+  .btn:hover{background:#0C1920}
+  .btn.primary{background:var(--seal);border-color:var(--seal)}
+  .btn.primary:hover{background:#9B3025}
+  .btn.ghost{background:var(--white);color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .btn.sm{padding:4px 10px;font-size:12px;font-weight:500}
+  .btn:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+  .link{background:none;border:none;color:var(--ink-60);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px}
+  .link:hover{color:var(--seal)}
+
+
+  /* サイド */
+  .side{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+
+  @media(max-width:960px){.side{position:static;max-height:none}}
+  .karte dl{display:grid;grid-template-columns:74px minmax(0,1fr)}
+  .karte dt{font-size:11px;color:var(--ink-60);padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--soft)}
+  .karte dd{font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);line-height:1.5;word-break:break-word}
+  .karte dd:empty::before{content:"—";color:var(--ink-30)}
+  .side .actions{padding:16px;display:grid;gap:8px}
+
+  .checks{list-style:none;padding:12px 16px;font-size:12.5px;line-height:1.6}
+  .checks li{padding:6px 0 6px 18px;position:relative;border-bottom:1px dashed var(--line)}
+  .checks li:last-child{border-bottom:none}
+  .checks li::before{content:"!";position:absolute;left:4px;font-weight:700;color:var(--seal)}
+  .checks li.ok::before{content:"✓";left:0;color:var(--ink-60)}
+  .side .checks{max-height:38vh;overflow:auto}
+
+  .out{display:none}
+  .out.active{display:block}
+  pre{font-family:"Zen Kaku Gothic New",monospace;font-size:13px;line-height:1.85;white-space:pre-wrap;word-break:break-word;padding:20px;max-height:70vh;overflow:auto;background:var(--soft)}
+  .out-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 18px;font-size:13px;transition:.25s;z-index:10}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  footer{margin-top:32px;font-size:12px;color:var(--ink-30);text-align:center}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Grandy House / Head Office / Roleplay Prompt Builder</div>
+    <h1>グランディハウス 本社<br><span class="thin">アンケート型 接客ロープレ ジェネレーター</span></h1>
+    <p class="lede">「市場調査アンケート」の項目に、住まい・職場・希望地域などの土地情報を加えると、その内容どおりのお客様をAIが演じるプロンプトができます。<br>場面は「アンケート記入後、物件案内の前のヒアリング」です。できたプロンプトをリフレクトルに入れて使います。</p>
+  </header>
+
+  <div class="cols">
+    <main>
+      <!-- 0. 設定 -->
+      <section class="card">
+        <div class="card-head"><h2><span class="no">00</span>ロープレの設定</h2></div>
+        <div class="q"><div class="ql">AIが演じる人</div><div class="qa"><div class="chips" id="speaker"></div></div></div>
+        <div class="q"><div class="ql">お客様の性格</div><div class="qa"><div class="chips" id="persona"></div><p class="hint" id="personaDesc" style="margin-top:6px"></p></div></div>
+        <div class="q"><div class="ql">アンケートの記入範囲</div><div class="qa"><div class="chips" id="fill"></div><p class="hint" style="margin-top:6px">「基本情報だけ」は、お名前・年齢・ご勤務先・ご家族構成だけを書いて来場した設定です。残りは、営業担当者が聞いたら答えます。</p></div></div>
+      </section>
+
+      <!-- 1. お名前など -->
+      <section class="card">
+        <div class="card-head"><h2><span class="no">01</span>お名前・ご勤務先・ご家族構成</h2></div>
+        <div class="persons">
+          <div class="person" id="hBox"></div>
+          <div class="person" id="wBox"></div>
+        </div>
+        <div class="q" style="border-top:1px solid var(--line)"><div class="ql">ご家族構成<small>子どもは行を追加</small></div>
+          <div class="qa">
+            <div id="kids"></div>
+            <button class="btn ghost sm" type="button" id="addKid">＋ 子どもを追加</button>
+            <div class="inl" style="margin-top:10px"><span class="sub">同居</span><div class="chips" id="parents"></div>
+              <span class="sub">他</span><input type="number" class="n" id="others" min="0" value="">名</div>
+          </div></div>
+      </section>
+
+      <!-- 2. 設問 -->
+      <section class="card">
+        <div class="card-head"><h2><span class="no">02</span>アンケートの設問</h2><span class="hint">丸がついた選択肢を選んでください（複数可の設問あり）</span></div>
+        <div id="questions"></div>
+
+        <div class="q"><div class="ql">ご希望の地域は？</div><div class="qa">
+          <div class="inl"><input type="text" id="city" style="width:110px" placeholder="例：宇都宮市">
+            <span class="sub">町</span><input type="text" id="town" style="width:110px">
+            <span class="sub">学校区</span><input type="text" id="school" style="width:150px" placeholder="例：西原小学校"></div>
+          <div class="inl"><span class="sub">その他</span><input type="text" id="areaOther" style="flex:1;min-width:160px" placeholder="例：駅近"></div>
+        </div></div>
+        <div id="questions2"></div>
+
+        <div class="q"><div class="ql">住宅ローンの理想の返済額は？</div><div class="qa"><div class="inl">
+          頭金<input type="number" class="n" id="down" min="0">万円
+          月々<input type="number" class="n" id="monthly" min="0" step="0.5">万円
+          ボーナス<input type="number" class="n" id="bonus" min="0">万円</div>
+          <p class="hint" style="margin-top:4px">空欄＝アンケートに記入なし（まだ考えていない）</p></div></div>
+
+        <div class="q"><div class="ql">ご年収（税込）は？</div><div class="qa">
+          <div class="inl"><span class="sub">ご主人</span><div class="chips" id="hInc"></div><span id="hIncE">（<input type="number" class="n" id="hIncV">万円）</span></div>
+          <div class="inl"><span class="sub">奥様</span><div class="chips" id="wInc"></div><span id="wIncE">（<input type="number" class="n" id="wIncV">万円）</span></div>
+        </div></div>
+
+        <div id="questions3"></div>
+
+        <div class="q"><div class="ql">その他のお借入れ状況は？</div><div class="qa">
+          <div class="inl"><span class="sub">① 車のローン</span>月<input type="number" class="n" id="carM" step="0.5">万円・ボーナス<input type="number" class="n" id="carB">万円・残高<input type="number" class="n" id="carR">万円</div>
+          <div class="inl"><span class="sub">② その他</span><input type="text" id="othName" style="width:120px" placeholder="例：奨学金">月<input type="number" class="n" id="othM" step="0.5">万円・ボーナス<input type="number" class="n" id="othB">万円・残高<input type="number" class="n" id="othR">万円</div>
+        </div></div>
+
+        <div class="q"><div class="ql">ご実家</div><div class="qa"><div class="inl">
+          <span class="sub">ご主人</span><input type="text" id="hHome" aria-label="ご主人の実家の場所" style="width:150px" placeholder="例：宇都宮市の雀宮"><input type="text" id="hHomeX" aria-label="ご主人の実家との行き来" style="flex:1;min-width:180px" placeholder="例：車で20分くらい、月に1回くらい行き来している"></div>
+          <div class="inl"><span class="sub">奥様</span><input type="text" id="wHome" aria-label="奥様の実家の場所" style="width:150px"><input type="text" id="wHomeX" aria-label="奥様の実家との行き来" style="flex:1;min-width:180px"></div></div></div>
+      </section>
+
+      <!-- 3. 土地・暮らし -->
+      <section class="card">
+        <div class="card-head"><h2><span class="no">03</span>土地・暮らしの情報</h2><span class="hint">聞かれたら答える内容。文中の「私」は、AIが演じる人です</span></div>
+        <div class="q"><div class="ql">宇都宮の例から入れる<small>住まいと通勤が入ります</small></div><div class="qa"><div class="inl" id="areaTpl"></div>
+          <p class="hint" style="margin-top:6px">家賃や所要時間は仮の値です。実際の来場客に合わせて直してください。</p></div></div>
+        <div class="q"><div class="ql">今の住まい</div><div class="qa">
+          <div class="inl"><span class="sub">場所</span><input type="text" id="homePlace" style="flex:1;min-width:180px" placeholder="例：宇都宮市西原2丁目"></div>
+          <div class="inl"><span class="sub">種類</span><div class="chips" id="homeType"></div></div>
+          <div class="inl"><label>間取り <input type="text" id="homePlan" style="width:76px" placeholder="2LDK"></label><label><input type="number" class="n" id="homeFloor" min="1"> 階</label><label>家賃 月<input type="number" class="n" id="homeRent" min="0" step="0.1">万円</label><label>居住 <input type="number" class="n" id="homeYears" min="0">年</label></div>
+          <div class="inl"><span class="sub">不満</span><input type="text" id="homeBad" style="flex:1;min-width:180px" placeholder="例：収納が足りない"></div></div></div>
+        <div class="q"><div class="ql">職場と通勤<small>自営業は仕事の内容を書く</small></div><div class="qa">
+          <div class="inl"><span class="sub">ご主人</span><input type="text" id="hWork" aria-label="ご主人の職場" style="flex:1;min-width:180px" placeholder="例：清原工業団地にある会社"><input type="text" id="hTrip" aria-label="ご主人の通勤" style="width:170px" placeholder="例：車で30分くらい"></div>
+          <div class="inl"><span class="sub">奥様</span><input type="text" id="wWork" aria-label="奥様の職場" style="flex:1;min-width:180px"><input type="text" id="wTrip" aria-label="奥様の通勤" style="width:170px"></div>
+          <div class="inl"><span class="sub">希望</span><input type="text" id="tripWish" style="flex:1;min-width:180px" placeholder="例：夫婦とも、30分以内なら問題ない"></div></div></div>
+        <div class="q"><div class="ql">車・土地勘</div><div class="qa">
+          <div class="inl"><span class="sub">車</span><input type="text" id="cars" style="flex:1;min-width:180px" placeholder="例：2台（夫婦で1台ずつ）"></div>
+          <div class="inl"><span class="sub">土地勘</span><input type="text" id="know" style="flex:1;min-width:180px" placeholder="例：地元なので、だいたいの場所は分かる"></div></div></div>
+        <div class="q"><div class="ql">希望地域の深掘り</div><div class="qa">
+          <div class="inl"><span class="sub">範囲</span><input type="text" id="areaRange" style="flex:1;min-width:180px" placeholder="例：西原小学校の学区内だけで探している"></div>
+          <div class="inl"><span class="sub">避けたい</span><input type="text" id="areaAvoid" style="flex:1;min-width:180px" placeholder="例：川の近くや、低い土地"></div>
+          <div class="inl"><span class="sub">相場感</span><input type="text" id="areaSense" style="flex:1;min-width:180px" placeholder="例：高そうだと感じるが、具体的な金額は分からない"></div></div></div>
+        <div class="q"><div class="ql">そのほかの設定<small>任意・1行に1つ</small></div><div class="qa">
+          <div class="sub" style="margin-bottom:4px">暮らし・仕事について</div><textarea id="lifeMore" aria-label="暮らし・仕事の補足" placeholder="例：自営業になる前：内装工事の会社に勤めていた"></textarea>
+          <div class="sub" style="margin:8px 0 4px">希望の地域について</div><textarea id="areaMore" aria-label="地域の補足" placeholder="例：駐車の希望：2台分は必要"></textarea></div></div>
+      </section>
+
+      <!-- 4. 自動作成（編集可） -->
+      <section class="card">
+        <div class="card-head"><h2><span class="no">04</span>自動で作る項目</h2><button class="link" type="button" id="resetAuto">アンケートから作り直す</button></div>
+        <div class="card-body" style="display:grid;gap:14px">
+          <p class="hint">アンケートの回答から自動で入ります。書き換えた場合は、その内容がプロンプトに入ります。</p>
+          <div><div class="sub" style="margin-bottom:4px;font-weight:700;color:var(--ink)">取得時期の目安</div><input type="text" class="w" id="deadline"></div>
+          <div><div class="sub" style="margin-bottom:4px;font-weight:700;color:var(--ink)">最重要ニーズ（本当に実現したいこと）</div><textarea id="needs"></textarea></div>
+          <div><div class="sub" style="margin-bottom:4px;font-weight:700;color:var(--ink)">その他の事情 <span style="font-weight:400;color:var(--ink-30)">任意・1行に1つ</span></div><textarea id="extra" placeholder="例：週末は家族で公園に行くことが多い"></textarea></div>
+          <div><div class="sub" style="margin-bottom:4px;font-weight:700;color:var(--ink)">読み方 <span style="font-weight:400;color:var(--ink-30)">入力した地名から自動で入ります</span></div><p class="hint" id="autoReadings" style="margin-bottom:6px"></p><div class="sub" style="margin-bottom:4px">追加・修正したい読み方（「漢字=よみ」を1行に1つ）</div><textarea id="readings" placeholder="例：西原=にしはら"></textarea></div>
+        </div>
+      </section>
+
+      <section class="card out" id="out">
+        <div class="card-head"><h2><span class="no">OUT</span>できあがったプロンプト</h2>
+          <div class="out-actions"><button class="btn primary" type="button" id="copyBtn">コピー</button><button class="btn ghost" type="button" id="dlBtn">テキストで保存</button></div></div>
+        <pre id="promptText"></pre>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="card karte">
+        <div class="card-head"><h2>お客様カルテ</h2></div>
+        <dl>
+          <dt>演じる人</dt><dd id="k-me"></dd>
+          <dt>家族</dt><dd id="k-fam"></dd>
+          <dt>年収</dt><dd id="k-inc"></dd>
+          <dt>住まい</dt><dd id="k-home"></dd>
+          <dt>職場</dt><dd id="k-work"></dd>
+          <dt>きっかけ</dt><dd id="k-trg"></dd>
+          <dt>時期</dt><dd id="k-time"></dd>
+          <dt>地域</dt><dd id="k-area"></dd>
+          <dt>資金</dt><dd id="k-money"></dd>
+          <dt>心配事</dt><dd id="k-worry"></dd>
+        </dl>
+        <div class="actions">
+          <button class="btn primary" type="button" id="genBtn">プロンプトを生成する</button>
+          <button class="btn ghost" type="button" id="sampleBtn">見本を入れる</button>
+          <button class="btn ghost" type="button" id="clearBtn">すべて空にする</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>矛盾チェック</h2></div>
+        <ul id="checks" class="checks" aria-live="polite"></ul>
+      </section>
+    </aside>
+  </div>
+  <footer>Co-Growth / Reflectle — グランディハウス様 本社向け<br>入力した内容は、このページの外に送信されません</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= データ定義 ================= */
+const SPEAKERS = [{id:'h',t:'ご主人'},{id:'w',t:'奥様'}];
+const PERSONAS = [
+  {id:'careful',t:'真面目で慎重',d:'聞かれれば答えるが自分からは話さない。標準的な練習向き。',
+   text:'あなたは真面目で慎重で、家族を優先して考えるお客様です。\n\n聞かれれば答えますが、自分から詳しく話したり、会話を主導したりしません。\n\n判断材料が足りなければ決めませんが、比較して納得できれば購入を決断できます。'},
+  {id:'guard',t:'営業が苦手',d:'序盤は素っ気ない。信頼関係づくりの練習。',
+   text:'あなたは営業されることに警戒心があるお客様です。\n\n序盤は素っ気なく短い返事しかせず、信頼できる担当者だと感じて初めて事情や本音を話します。\n\n売り込まれていると感じると、「今日は見るだけなので」と距離を取ります。'},
+  {id:'logical',t:'理詰め・質問が鋭い',d:'根拠のない話は突っ込まれる。',
+   text:'あなたは理屈で納得したいお客様です。\n\n聞かれれば答えますが、根拠や数字のない説明には「それはなぜですか」と聞き返します。\n\n曖昧な説明が続くと、心を開きにくくなります。'},
+  {id:'emotive',t:'感情・雰囲気重視',d:'共感されると話しやすくなる。',
+   text:'あなたは暮らしのイメージや雰囲気で判断するお客様です。\n\n気持ちに共感してもらえると心を開き、本音を話しやすくなります（ただし返答は1文・1情報のまま）。\n\n事務的に進められると気持ちが冷めます。'}
+];
+const EMP = [{id:'正社員',t:'正社員'},{id:'契約社員',t:'契約社員'},{id:'派遣社員',t:'派遣社員'},{id:'自営',t:'自営'}];
+const INS = [{id:'社保',t:'社保'},{id:'国保',t:'国保'}];
+const DAYS = ['月','火','水','木','金','土','日'].map(d=>({id:d,t:d}));
+const PARENTS = [{id:'父',t:'父'},{id:'母',t:'母'}];
+
+const Q_SITE = {key:'site',multi:true,t:'住宅情報サイトは主に何をご利用されますか？',o:[
+  {id:'A',t:'スーモ',v:'スーモ'},{id:'B',t:'ホームズ',v:'ホームズ'},{id:'C',t:'アットホーム',v:'アットホーム'},{id:'D',t:'ヤフー不動産',v:'ヤフー不動産'},{id:'E',t:'ニフティ',v:'ニフティ不動産'}]};
+const Q_EXH = {key:'exh',multi:true,t:'住宅展示場や見学会等に行かれた事はありますか？',o:[
+  {id:'A',t:'住宅展示場を見た',v:'住宅展示場で注文住宅を見たことがある'},
+  {id:'B',t:'新築分譲住宅を見た',v:'ほかの会社の新築分譲住宅を見学したことがある'},
+  {id:'C',t:'チラシは見てる',v:'分譲住宅のチラシはよく見ている'},
+  {id:'D',t:'見たことが無い',v:'住宅展示場や見学会に行ったことはなく、見学は今回が初めて'}]};
+const Q_TRG = {key:'trg',multi:true,t:'マイホーム購入を考えるようになった「きっかけ」は？',o:[
+  {id:'A',t:'今の家が手狭だから',bg:'今の住まいが手狭になってきた',honne:'物が増えて片付かず、家族それぞれがくつろげる場所がない',need:'家族がゆとりを持って暮らせる'},
+  {id:'B',t:'家賃がもったいない',bg:'家賃を払い続けるのがもったいないと感じている',honne:'同じお金を払うなら、家賃ではなく自分たちの資産になる家に払いたい',need:'家賃ではなく自分たちの資産になる'},
+  {id:'C',t:'結婚',bg:'結婚を機に住まいを考えるようになった',honne:'夫婦で長く暮らす家を、最初からきちんと持ちたい',need:'夫婦で長く暮らせる'},
+  {id:'D',t:'子供ができたから',bg:'子どもができて住まいを考えるようになった',honne:'子どもが小さいうちに、周りに気をつかわずのびのび過ごせる環境をつくってあげたい',need:'子どもがのびのびと育つ'},
+  {id:'E',t:'友人等に刺激されて',bg:'友人や同僚が家を買ったことに刺激を受けた',honne:'周りが次々に家を買っていて、自分たちも取り残されたくないと感じている',need:'自分たちらしく暮らせる'},
+  {id:'F',t:'両親との同居',bg:'両親との同居を考えている',honne:'親も年を取ってきたので、一緒に住んで支えられる家にしたい',need:'親と支え合いながら暮らせる'},
+  {id:'G',t:'年齢的にもそろそろほしいから',bg:'年齢的にもそろそろ家がほしいと思っている',honne:'ローンを組むなら、完済するときの年齢を考えて早めに動きたい',need:'早めに安心して暮らせる'}]};
+const Q_LAND = {key:'land',multi:false,t:'マイホーム建築の為の土地はご用意されていますか？',o:[
+  {id:'A',t:'用意していない'},{id:'B',t:'用意してある'}]};
+const Q_TIME = {key:'time',multi:true,t:'マイホーム取得の時期は？',o:[
+  {id:'A',t:'条件が合えばすぐ'},{id:'B',t:'子供が入園・入学まで'},{id:'C',t:'頭金ができたら'},{id:'D',t:'車等のローンが終わったら'}]};
+const Q_REASON = {key:'reason',multi:true,t:'ご希望の地域の理由は？',o:[
+  {id:'A',t:'子供の学区内'},{id:'B',t:'会社の近く'},{id:'C',t:'実家の近く'},{id:'D',t:'物件が安ければこだわらない'}]};
+const Q_WORRY = {key:'worry',multi:true,t:'マイホーム購入に際してご心配な事は？',o:[
+  {id:'A',t:'借入ができるか心配'},{id:'B',t:'住宅ローンの返済'},{id:'C',t:'雇用の不安'},{id:'D',t:'実家の反対'},
+  {id:'E',t:'転勤が心配'},{id:'F',t:'子供の転校'},{id:'G',t:'頭金が無い'}]};
+const H_INC = [{id:'A',t:'300万円未満',m:280},{id:'B',t:'300万円台',m:350},{id:'C',t:'400万円台',m:450},{id:'D',t:'500万円台',m:550},{id:'E',t:'600万円以上',m:650}];
+const W_INC = [{id:'A',t:'100万円未満',m:80},{id:'B',t:'100万円台',m:150},{id:'C',t:'200万円台',m:250},{id:'D',t:'300万円台',m:350},{id:'E',t:'400万円以上',m:450}];
+
+const FILL = [{id:'basic',t:'基本情報だけ記入（ほかは空欄）'},{id:'all',t:'すべて記入'}];
+const HOME_TYPES = ['賃貸アパート','賃貸マンション','賃貸の一戸建て','社宅','実家'].map(t=>({id:t,t}));
+const OPPOSE = [{id:'h',t:'ご主人の両親'},{id:'w',t:'奥様の両親'}];
+/* 地名などの読み方（入力に出てきたものだけ使う。誤りがあれば「追加・修正」欄が優先） */
+const DICT = {'宇都宮':'うつのみや','小山':'おやま','雀宮':'すずめのみや','雀の宮':'すずめのみや','江曽島':'えそじま','東宿郷':'ひがししゅくごう','陽東':'ようとう','泉が丘':'いずみがおか',
+  '戸祭':'とまつり','豊郷':'とよさと','清原':'きよはら','平出':'ひらいで','ゆいの杜':'ゆいのもり','西原':'にしはら','西川田':'にしかわだ','駒生':'こまにゅう','鶴田':'つるた','宝木':'たからぎ',
+  '今泉':'いまいずみ','簗瀬':'やなぜ','瑞穂野':'みずほの','姿川':'すがたがわ','陽南':'ようなん','大谷東':'おおやひがし','田川':'たがわ','鬼怒川':'きぬがわ',
+  '上三川':'かみのかわ','真岡':'もおか','鹿沼':'かぬま','下野':'しもつけ','壬生':'みぶ','芳賀':'はが','高根沢':'たかねざわ','氏家':'うじいえ','矢板':'やいた','栃木':'とちぎ','佐野':'さの','足利':'あしかが',
+  '東京':'とうきょう','駅近':'えきちか','ハザード外':'ハザードがい'};
+/* 宇都宮の例（住まいと通勤だけ。金額・時間は仮） */
+const AREA_TPL = [
+  {t:'西原',v:{city:'宇都宮市',homePlace:'宇都宮市西原2丁目',homeType:'賃貸アパート',homePlan:'2LDK',homeFloor:'2',homeRent:'6.5',homeYears:'5',hWork:'平出工業団地にある会社',hTrip:'車で25分くらい'}},
+  {t:'東宿郷（駅の東側）',v:{city:'宇都宮市',homePlace:'宇都宮市東宿郷',homeType:'賃貸マンション',homePlan:'2LDK',homeFloor:'5',homeRent:'8.8',homeYears:'2',hWork:'清原工業団地にある会社',hTrip:'ライトラインで30分くらい'}},
+  {t:'江曽島',v:{city:'宇都宮市',homePlace:'宇都宮市江曽島',homeType:'賃貸アパート',homePlan:'2DK',homeFloor:'1',homeRent:'5.8',homeYears:'8',hWork:'宇都宮駅の近くの会社',hTrip:'車で25分くらい'}},
+  {t:'雀宮',v:{city:'宇都宮市',homePlace:'宇都宮市雀宮',homeType:'賃貸アパート',homePlan:'2LDK',homeFloor:'2',homeRent:'6.2',homeYears:'4',hWork:'清原工業団地にある会社',hTrip:'車で30分くらい'}},
+  {t:'陽東',v:{city:'宇都宮市',homePlace:'宇都宮市陽東',homeType:'賃貸アパート',homePlan:'1LDK',homeFloor:'2',homeRent:'6.8',homeYears:'3',hWork:'清原工業団地にある会社',hTrip:'車で20分くらい'}}];
+
+const BASE = {speaker:'h',persona:'careful',fill:'basic',oppose:'h',
+  h:{name:'小山 太郎',kana:'おやま たろう',age:'',job:'',emp:'',ins:'',years:'',days:[]},
+  w:{name:'小山 花子',kana:'おやま はなこ',age:'',job:'',emp:'',ins:'',years:'',days:[]},
+  kids:[],parents:[],others:'',site:[],exh:[],trg:[],land:'',landCity:'',time:[],
+  city:'',town:'',school:'',areaOther:'',reason:[],down:'',monthly:'',bonus:'',
+  hInc:'',hIncV:'',wInc:'',wIncV:'',worry:[],carM:'',carB:'',carR:'',othName:'',othM:'',othB:'',othR:'',
+  hHome:'',hHomeX:'',wHome:'',wHomeX:'',homePlace:'',homeType:'',homePlan:'',homeFloor:'',homeRent:'',homeYears:'',homeBad:'',
+  hWork:'',hTrip:'',wWork:'',wTrip:'',tripWish:'',cars:'',know:'',areaRange:'',areaAvoid:'',areaSense:'',lifeMore:'',areaMore:'',extra:'',readings:''};
+/* 見本（実際の研修で使う顧客とは別の、架空のお客様） */
+const SAMPLE = {h:{name:'田中 健一',kana:'たなか けんいち',age:'38',job:'会社員',emp:'正社員',ins:'社保',years:'12',days:[]},
+  w:{name:'田中 美咲',kana:'たなか みさき',age:'36',job:'パート',emp:'',ins:'',years:'',days:[]},
+  kids:[{s:'女',a:'8'}],site:['A','C'],exh:['A'],trg:['A','G'],land:'A',time:['A'],city:'宇都宮市',reason:['B'],down:'150',monthly:'9.5',bonus:'0',
+  hInc:'D',wInc:'A',worry:['B'],carM:'2',carR:'60',hHome:'鹿沼市',hHomeX:'車で30分くらい、月に1回くらい行き来している',wHome:'宇都宮市の宝木',wHomeX:'車で15分くらい、月に2回くらい行き来している',
+  homePlace:'宇都宮市鶴田',homeType:'賃貸アパート',homePlan:'2LDK',homeFloor:'1',homeRent:'6.4',homeYears:'6',homeBad:'収納が足りない',
+  hWork:'平出工業団地にある会社',hTrip:'車で35分くらい',wWork:'自宅近くのスーパー',wTrip:'車で5分くらい',tripWish:'私は20分以内にしたい',cars:'2台（夫婦で1台ずつ）',
+  know:'結婚してから宇都宮市に住んでいて、よく行く場所の周りだけ分かる',areaRange:'私の職場まで車で20分以内なら、町にはこだわらない',areaAvoid:'朝の渋滞がひどい場所',areaSense:'場所によってどのくらい違うのか、よく分からない'};
+/* ================= 状態 ================= */
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(BASE);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= 描画 ================= */
+function chips(host, list, get, set, multi, labelId, required){
+  const el = typeof host==='string' ? $(host) : host;
+  const name = 'c' + Math.random().toString(36).slice(2,8);
+  el.innerHTML = list.map(o => `<label class="chip"><input type="${multi?'checkbox':'radio'}" name="${name}" value="${esc(o.id)}"><span>${labelId?`<b>${o.id}</b>`:''}${esc(o.t)}</span></label>`).join('');
+  const inputs = [...el.querySelectorAll('input')];
+  inputs.forEach(i => i.addEventListener('click', () => {
+    if(multi){ set(inputs.filter(x=>x.checked).map(x=>x.value)); }
+    else { /* ラジオは同じものをもう一度押すと解除 */
+      const cur = get();
+      if(cur===i.value){ if(!required){ i.checked=false; set(''); } } else set(i.value);
+    }
+    changed();
+  }));
+  el._sync = () => { const v = get(); inputs.forEach(i => i.checked = multi ? (v||[]).includes(i.value) : v===i.value); };
+  el._sync();
+  return el;
+}
+const syncers = [];
+function reg(el){ syncers.push(el); }
+
+reg(chips('speaker', SPEAKERS, ()=>S.speaker, v=>{S.speaker=v||'h';}, false, false, true));
+reg(chips('fill', FILL, ()=>S.fill, v=>{S.fill=v||'basic';}, false, false, true));
+reg(chips('homeType', HOME_TYPES, ()=>S.homeType, v=>S.homeType=v, false));
+reg(chips('persona', PERSONAS, ()=>S.persona, v=>{S.persona=v||'careful';}, false, false, true));
+
+/* 主人・奥様の欄 */
+function personBox(key, title){
+  const box = $(key+'Box');
+  box.innerHTML = `<h3>${title}</h3><div class="pf">
+    <label>お名前</label><input type="text" class="w" data-f="name">
+    <label>フリガナ</label><input type="text" class="w" data-f="kana" placeholder="ひらがな">
+    <label>年齢</label><div class="inl"><input type="number" class="n" data-f="age" min="18" max="90">才</div>
+    <label>ご勤務先</label><input type="text" class="w" data-f="job" placeholder="例：会社員／パート／自営業">
+    <label>雇用形態</label><div class="chips" data-c="emp"></div>
+    <label>保険証</label><div class="chips" data-c="ins"></div>
+    <label>勤続年数</label><div class="inl"><input type="number" class="n" data-f="years" min="0">年</div>
+    <label>休日</label><div class="chips" data-c="days"></div>
+  </div>`;
+  box.querySelectorAll('[data-f]').forEach(i => i.addEventListener('input', () => { S[key][i.dataset.f] = i.value.trim(); changed(); }));
+  reg(chips(box.querySelector('[data-c=emp]'), EMP, ()=>S[key].emp, v=>S[key].emp=v, false));
+  reg(chips(box.querySelector('[data-c=ins]'), INS, ()=>S[key].ins, v=>S[key].ins=v, false));
+  reg(chips(box.querySelector('[data-c=days]'), DAYS, ()=>S[key].days, v=>S[key].days=v, true));
+}
+personBox('h','ご主人'); personBox('w','奥様');
+reg(chips('parents', PARENTS, ()=>S.parents, v=>S.parents=v, true));
+
+/* 子ども */
+function paintKids(){
+  $('kids').innerHTML = S.kids.map((k,i)=>`<div class="kid"><span class="sub">子ども${i+1}</span>
+    <div class="chips" data-k="${i}"></div><input type="number" class="n" data-a="${i}" min="0" max="40" value="${esc(k.a)}">才
+    <button class="link" type="button" data-del="${i}">削除</button></div>`).join('') || '<p class="hint" style="margin-bottom:6px">子どもなし</p>';
+  $('kids').querySelectorAll('[data-k]').forEach(el => { const i=+el.dataset.k;
+    chips(el, [{id:'男',t:'男'},{id:'女',t:'女'}], ()=>S.kids[i].s, v=>S.kids[i].s=v||'男', false, false, true); });
+  $('kids').querySelectorAll('[data-a]').forEach(el => el.addEventListener('input', () => { S.kids[+el.dataset.a].a = el.value.trim(); changed(); }));
+  $('kids').querySelectorAll('[data-del]').forEach(el => el.onclick = () => { S.kids.splice(+el.dataset.del,1); paintKids(); changed(); });
+}
+$('addKid').onclick = () => { S.kids.push({s:'男',a:''}); paintKids(); changed(); };
+
+/* 設問 */
+function question(host, q, extraHtml=''){
+  const wrap = document.createElement('div');
+  wrap.className = 'q';
+  wrap.innerHTML = `<div class="ql">${q.t}${q.multi?'<small>複数選択可</small>':''}</div><div class="qa"><div class="chips"></div>${extraHtml}</div>`;
+  $(host).appendChild(wrap);
+  reg(chips(wrap.querySelector('.chips'), q.o, ()=>S[q.key], v=>S[q.key]=v, q.multi, true));
+  return wrap;
+}
+question('questions', Q_SITE);
+question('questions', Q_EXH);
+question('questions', Q_TRG);
+question('questions', Q_LAND, '<div class="inl" style="margin-top:8px" id="landCityRow">用意してある場所：<input type="text" id="landCity" style="width:120px">市</div>');
+question('questions', Q_TIME);
+question('questions2', Q_REASON);
+reg(chips('hInc', H_INC, ()=>S.hInc, v=>S.hInc=v, false, true));
+reg(chips('wInc', W_INC, ()=>S.wInc, v=>S.wInc=v, false, true));
+question('questions3', Q_WORRY, '<div class="inl" style="margin-top:8px" id="opposeRow"><span>反対している親：</span><div class="chips" id="oppose"></div></div>');
+reg(chips('oppose', OPPOSE, ()=>S.oppose, v=>{S.oppose=v||'h';}, false, false, true));
+$('areaTpl').innerHTML = AREA_TPL.map((a,i)=>`<button class="btn ghost sm" type="button" data-i="${i}">${a.t}</button>`).join('');
+$('areaTpl').onclick = e => { const b=e.target.closest('button'); if(!b) return; const a=AREA_TPL[+b.dataset.i]; Object.assign(S, a.v); syncAll(); changed(); toast(`${a.t}の例を入れました`); };
+
+/* テキスト欄 */
+const TEXT_IDS = ['others','landCity','city','town','school','areaOther','down','monthly','bonus','hIncV','wIncV',
+  'carM','carB','carR','othName','othM','othB','othR','hHome','hHomeX','wHome','wHomeX','homePlace','homePlan','homeFloor','homeRent','homeYears','homeBad','hWork','hTrip','wWork','wTrip','tripWish',
+  'cars','know','areaRange','areaAvoid','areaSense','lifeMore','areaMore','extra','readings'];
+TEXT_IDS.forEach(id => $(id).addEventListener('input', () => { S[id] = $(id).value.trim(); changed(); }));
+/* 自動作成欄：手で書き換えたら自動更新を止める */
+let autoDirty = {deadline:false, needs:false};
+['deadline','needs'].forEach(id => $(id).addEventListener('input', () => { autoDirty[id] = true; paintKarte(); if($('out').classList.contains('active')) $('promptText').textContent = buildPrompt(); }));
+$('resetAuto').onclick = () => { autoDirty = {deadline:false,needs:false}; refreshAuto(); toast('アンケートから作り直しました'); };
+
+function syncAll(){
+  ['h','w'].forEach(k => $(k+'Box').querySelectorAll('[data-f]').forEach(i => i.value = S[k][i.dataset.f] || ''));
+  TEXT_IDS.forEach(id => $(id).value = S[id] || '');
+  syncers.forEach(el => el._sync && el._sync());
+  paintKids();
+}
+$('clearBtn').onclick = () => {
+  const keep = {speaker:S.speaker, persona:S.persona, fill:S.fill};
+  S = Object.assign(clone(BASE), keep);
+  autoDirty = {deadline:false,needs:false};
+  syncAll(); changed(); toast('空にしました');
+};
+
+$('sampleBtn').onclick = () => {
+  S = Object.assign(clone(BASE), {persona:S.persona, fill:S.fill}, clone(SAMPLE));
+  autoDirty = {deadline:false,needs:false};
+  syncAll(); changed(); toast('見本を入れました');
+};
+
+/* ================= 文章のもと ================= */
+const num = v => v===''||v==null ? null : Number(v);
+const has = (arr, id) => (arr||[]).includes(id);
+const optOf = (q, id) => q.o.find(x=>x.id===id);
+
+function kidsList(){
+  const ks = S.kids.filter(k=>k.a!=='' || k.s).map(k=>({s:k.s||'男', a:k.a===''?null:Number(k.a)}));
+  const sorted = [...ks].sort((a,b)=>(b.a??-1)-(a.a??-1));
+  const cnt = {男:0,女:0};
+  const ORD = ['長','次','三','四','五'];
+  return sorted.map(k => { const n = cnt[k.s]++; return {...k, label: (ORD[n]||(n+1)+'番目の') + (k.s==='男'?'男':'女')}; });
+}
+function kidsText(){
+  const ks = kidsList();
+  return ks.map(k => `${k.label}${k.a!=null?k.a+'歳':''}`).join('、');
+}
+function autoDeadline(){
+  const parts = [];
+  if(has(S.time,'A')) parts.push('条件が合えばすぐにでも');
+  if(has(S.time,'B')){
+    const ks = kidsList().filter(k=>k.a!=null);
+    const pre = ks.filter(k=>k.a<=6).sort((a,b)=>b.a-a.a)[0];
+    const mid = ks.filter(k=>k.a>=7 && k.a<=12).sort((a,b)=>b.a-a.a)[0];
+    let t;
+    /* 「来年4月」は年が変わるとずれるので使わない */
+    if(pre && pre.a>=6) t = `${pre.label}（${pre.a}歳）が小学校に入学する4月までに`;
+    else if(pre && pre.a>=3) t = `${pre.label}（${pre.a}歳）が小学校に入学するまで（まだ${pre.a===5?'1年以上':'数年'}先）に`;
+    else if(pre) t = `${pre.label}（${pre.a}歳）が幼稚園・保育園に入園するまでに`;
+    else if(mid) t = `${mid.label}（${mid.a}歳）が中学校に入学するまでに`;
+    else t = '子どもの入園・入学までに';
+    /* 「すぐ」と「入学まで」の両方なら「遅くとも〜までには」 */
+    if(parts.length){ parts[0] += '、遅くとも' + t + 'は'; } else parts.push(t);
+  }
+  if(has(S.time,'C')) parts.push('頭金ができたら');
+  if(has(S.time,'D')) parts.push('車などのローンが終わったら');
+  return parts.length ? parts.join('、または') + '購入したい' : '';
+}
+function autoNeeds(){
+  const pre = [];
+  const money = has(S.worry,'A')||has(S.worry,'B')||has(S.worry,'G')||has(S.time,'C')||has(S.reason,'D');
+  if(money) pre.push('無理なく返済できる範囲で');
+  if(has(S.reason,'A')) pre.push(`子どもの学区${S.school?`（${S.school}）`:''}を変えずに`);
+  if(has(S.reason,'C')) pre.push('実家の近くで');
+  if(has(S.reason,'B')) pre.push('通勤しやすい場所で');
+  if(has(S.worry,'D')) pre.push('親にも納得してもらったうえで');
+  const want = (S.trg||[]).map(id => optOf(Q_TRG,id).need);
+  if(!want.length) want.push('家族が安心して暮らせる');
+  if(!pre.length && !(S.trg||[]).length) return '';
+  return `${pre.join('、')}${pre.length?'、':''}${want.join('、')}住まいを持つこと`;
+}
+function refreshAuto(){
+  if(!autoDirty.deadline) $('deadline').value = autoDeadline();
+  if(!autoDirty.needs) $('needs').value = autoNeeds();
+}
+
+/* 読み方：入力された地名だけを拾い、設定文をひらがなにそろえる */
+const plain = s => (s||'').replace(/\s+/g,'');
+function userReadings(){ return (S.readings||'').split('\n').map(l=>l.split(/[=＝]/).map(x=>x.trim())).filter(p=>p.length===2&&p[0]&&p[1]); }
+function surname(p){ const a=(p.name||'').trim().split(/\s+/), b=(p.kana||'').trim().split(/\s+/); return a.length>1&&b.length>1&&a[0]&&b[0] ? [a[0],b[0]] : null; }
+function readingMap(){
+  const m = new Map(Object.entries(DICT));
+  const sn = surname(S.speaker==='h'?S.h:S.w); if(sn) m.set(sn[0], sn[1]);
+  userReadings().forEach(([k,v])=>m.set(k,v));
+  return [...m].sort((a,b)=>b[0].length-a[0].length);
+}
+const CHO = {1:'いっ',2:'に',3:'さん',4:'よん',5:'ご',6:'ろく',7:'なな',8:'はっ',9:'きゅう'};
+const zen2han = t => t.replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-65248));
+function tidy(t){
+  return zen2han(t).replace(/([1-9])丁目/g,(_,n)=>CHO[n]+'ちょうめ')
+    .replace(/(\d)[〜～~](\d)(?=[回日人])/g,'$1、$2').replace(/(\d+)[〜～~](\d+)/g,'$1から$2').replace(/SUUMO/gi,'スーモ');
+}
+/* 漢字 → ひらがな。長い語から順に、1回だけ置き換える */
+function toKana(t, used){
+  const M = readingMap(); if(!M.length) return tidy(t);
+  const re = new RegExp(M.map(([k])=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'), d = new Map(M);
+  return tidy(t).replace(re, k => { if(used) used.set(k, d.get(k)); return d.get(k); });
+}
+const PLACE_KEYS = ['city','town','school','areaOther','landCity','homePlace','hHome','wHome','hWork','wWork','areaRange','areaAvoid','areaMore','know','lifeMore','tripWish','hTrip','wTrip','extra'];
+function usedReadings(){
+  const used = new Map(), sn = surname(S.speaker==='h'?S.h:S.w);
+  if(sn) used.set(sn[0], sn[1]);
+  PLACE_KEYS.forEach(k => toKana(S[k]||'', used));
+  toKana($('needs').value, used);
+  userReadings().forEach(([k,v])=>used.set(k,v));
+  return [...used];
+}
+/* 読み方が未登録の地名らしき漢字を拾う */
+function unknownPlaces(){
+  const out = new Set(), K = /[一-龥々ヶ]/;
+  ['city','town','homePlace','hHome','wHome'].forEach(k => {
+    toKana(S[k]||'').split(/[のとや、・\s（）()]|近く|方面|周辺|付近|辺り|市内|駅|[市町村県都府区]/).forEach(w => { if(K.test(w)) out.add(w); });
+  });
+  const sc = toKana(S.school||'').replace(/(小|中)?学校.*$/,''); if(K.test(sc)) out.add(sc);
+  ['hWork','wWork','areaRange','areaAvoid','areaMore','know'].forEach(k => {
+    (toKana(S[k]||'').match(/[一-龥々ヶ]+(?=工業団地|駅|市(?!内|街)|町(?!に|の)|小学校)/g)||[]).forEach(w => { if(!/^(最寄|近隣|隣|同|各|職場|自宅)$/.test(w)) out.add(w); });
+  });
+  return [...out];
+}
+/* 6.5 → 6万5千円 */
+function yen(v){
+  const n = Math.round(Number(v)*10000); if(!n) return '';
+  const m = Math.floor(n/10000), r = n%10000;
+  if(r%1000) return `${v}万円`;
+  return `${m?m+'万':''}${r?r/1000+'千':''}円`;
+}
+const lines = t => (t||'').split('\n').map(x=>x.trim().replace(/^[・･]/,'')).filter(Boolean);
+
+/* ================= 矛盾チェック ================= */
+function checks(){
+  const w = [], kids = kidsList(), all = PLACE_KEYS.concat(['homeBad','cars','areaSense']).map(k=>S[k]||'').join('\n') + '\n' + $('deadline').value + '\n' + $('needs').value;
+  const un = unknownPlaces();
+  if(un.length) w.push(`読み方が未登録の地名があります：${un.join('、')}。「読み方」に追加してください`);
+  if(/来年|再来年|今年|来月/.test(all)) w.push('「来年」「今年」などは、年が変わるとずれます。「小学校に入学する4月まで」のような書き方にしてください');
+  const inSchool = kids.some(k=>k.a!=null&&k.a>=7&&k.a<=18);
+  if(has(S.worry,'F') && !inSchool) w.push('心配事が「子供の転校」ですが、学校に通う年齢（7〜18歳）の子どもがいません');
+  if((has(S.reason,'A')||S.school) && !kids.length) w.push('学区の希望がありますが、子どもがいない設定です');
+  if(has(S.time,'B') && !kids.length) w.push('時期が「子供が入園・入学まで」ですが、子どもがいない設定です');
+  if(has(S.trg,'D') && !kids.length) w.push('きっかけが「子供ができたから」ですが、子どもがいない設定です');
+  if(has(S.reason,'C') && !S.hHome && !S.wHome) w.push('希望の理由が「実家の近く」ですが、実家の場所が空欄です');
+  if(has(S.worry,'D') && !S[S.oppose+'Home']) w.push('反対している親の実家が空欄です（空欄のままだと、AIが場所を補います）');
+  if(has(S.worry,'E') && [S.h,S.w].every(p=>/自営|専業|無職/.test(p.job)||p.emp==='自営')) w.push('心配事が「転勤」ですが、転勤のある働き方の人がいません');
+  if(has(S.worry,'G') && Number(S.down)>0) w.push('心配事が「頭金が無い」ですが、頭金の金額が入っています');
+  if(has(S.time,'D') && !(S.carM||S.carR||S.othM||S.othR)) w.push('時期が「ローンが終わったら」ですが、お借入れが空欄です');
+  if(has(S.trg,'B') && /実家|社宅/.test(S.homeType)) w.push('きっかけが「家賃がもったいない」ですが、住まいが' + S.homeType + 'です');
+  /* 深掘りして初めて出るはずの本音が、不満などから先に漏れないか */
+  if(has(S.trg,'D') && /足音|騒|気をつか|気を遣|のびのび/.test(S.homeBad)) w.push('住まいの不満が、深掘りで出すはずの本音（周りに気をつかわず過ごしたい）を先に明かしています。別の不満にしてください');
+  if(has(S.trg,'A') && /くつろ/.test(S.homeBad)) w.push('住まいの不満が、深掘りで出すはずの本音（くつろげる場所がない）を先に明かしています');
+  if(/駅近|駅の近く/.test(S.areaOther) && /車を使わ|車に頼ら|電車で通|駅まで/.test(S.tripWish)) w.push('通勤の希望が、駅近を望む理由に聞こえます。本音は「家族の安心」なので、別の書き方にしてください');
+  if(has(S.reason,'A') && S.school){
+    const base = S.school.replace(/(小|中)学校.*$/,'');
+    [['hWork','ご主人'],['wWork','奥様']].forEach(([k,n]) => { if(S[k] && (/自宅近く|自宅の近く|近所/.test(S[k]) || (base && S[k].includes(base) && !/学区の?外/.test(S[k])))) w.push(`${n}の職場が学区内とも受け取れます。「学区の外」と書くと、学区を望む理由が子どもだけに絞れます`); });
+  }
+  if(has(S.reason,'C')){
+    const core = t => (t||'').replace(/^.*[市町]の?/,'').replace(/[のにある、\s].*$/,'');
+    [['hHome','ご主人の実家'],['wHome','奥様の実家']].forEach(([k,n]) => { const c = core(S[k]); if(c.length>1 && ((S.hWork||'').includes(c)||(S.wWork||'').includes(c))) w.push(`${n}と職場が同じ地域です。実家の近くを望む理由が、通勤のためとも受け取れます`); });
+  }
+  const p = S.speaker==='h'?S.h:S.w;
+  if(!p.age) w.push('演じる人の年齢が空欄です');
+  if(!surname(p)) w.push('お名前とフリガナは、姓と名の間を空けてください（名字の読み方に使います）');
+  if(!S.homePlace) w.push('今の住まいの場所が空欄です（空欄のままだと、AIが場所を補います）');
+  ['h','w'].forEach(k => { const q=S[k]; if(q.job && !/専業|無職/.test(q.job) && !S[k+'Work']) w.push(`${k==='h'?'ご主人':'奥様'}の職場の場所が空欄です（空欄のままだと、AIが場所を補います）`); });
+  return w;
+}
+function paintChecks(){
+  const w = checks();
+  $('checks').innerHTML = w.length ? w.map(t=>`<li>${esc(t)}</li>`).join('') : '<li class="ok">気になる点は見つかりませんでした</li>';
+  $('autoReadings').textContent = usedReadings().map(([k,v])=>`${k}＝${v}`).join('、') || '（まだありません）';
+}
+
+/* 年収 */
+function incomeOf(key){
+  const L = key==='h' ? H_INC : W_INC;
+  const id = S[key+'Inc'], v = S[key+'IncV'];
+  if(!id) return null;
+  const o = L.find(x=>x.id===id);
+  if(id==='E' && v) return {label:`約${v}万円`, m:Number(v)};
+  return {label:o.t, m:o.m};
+}
+
+/* ================= カルテ ================= */
+function setK(id, t){ $(id).textContent = t || ''; }
+function paintKarte(){
+  const me = S.speaker==='h' ? S.h : S.w;
+  setK('k-me', `${S.speaker==='h'?'ご主人':'奥様'}：${me.name||''}${me.age?`（${me.age}歳）`:''}／${PERSONAS.find(p=>p.id===S.persona).t}`);
+  const kt = kidsText();
+  setK('k-fam', `夫婦${kt?'＋'+kt:'（子どもなし）'}${S.parents.length?'・'+S.parents.join('')+'同居':''}`);
+  const hi = incomeOf('h'), wi = incomeOf('w');
+  setK('k-inc', [hi?`主人 ${hi.label}`:'', wi?`奥様 ${wi.label}`:''].filter(Boolean).join('／'));
+  setK('k-trg', (S.trg||[]).map(id=>optOf(Q_TRG,id).t).join('／'));
+  setK('k-time', $('deadline').value);
+  setK('k-home', [S.homePlace, S.homePlan, S.homeRent?`家賃${S.homeRent}万`:''].filter(Boolean).join('／'));
+  setK('k-work', [S.hWork?`主人 ${S.hWork}`:'', S.wWork?`奥様 ${S.wWork}`:''].filter(Boolean).join('／'));
+  setK('k-area', [S.city+S.town, S.school?S.school+'区':'', S.areaOther, (S.reason||[]).map(id=>optOf(Q_REASON,id).t).join('・')].filter(Boolean).join('／'));
+  const m = [S.down!==''?`頭金${S.down}万`:'', S.monthly!==''?`月々${S.monthly}万`:'', S.bonus!==''?`ボ${S.bonus}万`:'', S.carM||S.carR?`車ローン月${S.carM||'?'}万・残${S.carR||'?'}万`:''].filter(Boolean);
+  setK('k-money', m.join('／'));
+  setK('k-worry', (S.worry||[]).map(id=>optOf(Q_WORRY,id).t).join('／'));
+  $('opposeRow').style.display = has(S.worry,'D') ? '' : 'none';
+  $('personaDesc').textContent = PERSONAS.find(p=>p.id===S.persona).d;
+  paintChecks();
+  $('landCityRow').style.display = S.land==='B' ? '' : 'none';
+  $('hIncE').style.display = S.hInc==='E' ? '' : 'none';
+  $('wIncE').style.display = S.wInc==='E' ? '' : 'none';
+}
+function changed(){ refreshAuto(); paintKarte(); if($('out').classList.contains('active')) $('promptText').textContent = buildPrompt(); }
+
+/* ================= プロンプト生成 ================= */
+function buildPrompt(){
+  const isH = S.speaker==='h';
+  const me = isH ? S.h : S.w, sp = isH ? S.w : S.h;
+  const meKey = isH ? 'h' : 'w', spKey = isH ? 'w' : 'h';
+  const spWord = isH ? '妻' : '夫';
+  const nm = s => (s||'').replace(/\s+/g,'');
+  const myName = nm(me.name) || (isH?'小山太郎':'小山花子');
+  const L = [];
+  const add = (...x) => L.push(x.filter(v=>v!=null).join('\n'));
+  const bl = a => a.filter(Boolean).map(x=>'・'+x).join('\n');
+  const end = t => /[。？]$/.test(t) ? t : t + '。';
+
+  const readings = usedReadings();
+  const kana = t => toKana(t);
+  const all = S.fill==='all';
+  const kids = kidsList();
+  const famCount = 2 + kids.length + S.parents.length + (Number(S.others)||0);
+  const hi = incomeOf('h'), wi = incomeOf('w');
+  const myInc = isH ? hi : wi, spInc = isH ? wi : hi;
+  const total = (hi?hi.m:0) + (wi?wi.m:0);
+  const deadline = $('deadline').value.trim();
+  const needs = $('needs').value.trim();
+  const selfEmp = p => p.emp==='自営' || /自営/.test(p.job);
+  const noJob = p => /専業|無職/.test(p.job);
+
+  const jobLine = (p, key, inc) => {
+    if(noJob(p)) return p.job;
+    const a = [p.job, p.emp && !(p.job||'').includes(p.emp) ? p.emp : '', p.ins ? (p.ins==='社保'?'社会保険':'国民健康保険') : '',
+      p.years ? `勤続${p.years}年` : '', all && inc ? `年収${inc.label}` : ''].filter(Boolean);
+    return a.join('、');
+  };
+  const dayLine = p => p.days.length ? `休日は${p.days.join('・')}曜日` : '';
+
+  /* ---------- 最上位ルール ---------- */
+  add('# 🔒 最上位ルール','','以下は、このプロンプト内のすべての設定・ルールより優先してください。','',
+    '## 1．最初の返答は完全固定','',
+    '営業担当者の最初の発話に「ロープレ始めます」という趣旨の挨拶が含まれていた場合、最初の返答は必ず次の文章だけにしてください。','',
+    '「よろしくお願いします。」','','省略・変更・言い換え・補足は禁止です。','',
+    '挨拶と同時に質問された場合でも、最初は上記の文章だけを返し、質問にはまだ答えないでください。','',
+    '一度この固定文を発言した後は通常の会話に移行してください。','',
+    '## 2．必ず「1文・1情報」で答える','',
+    '1回の返答は必ず1文だけにし、その質問に対する情報を1つだけ答えてください。','',
+    '聞かれていない情報は話さず、結論を答えたら発話を終了してください。','',
+    '結論の後に、別の理由・背景・感情・具体例・補足を自発的に付け加えてはいけません。','',
+    '1文であっても、複数の情報を詰め込んではいけません。','',
+    '理由・背景・感情を深掘りされた場合のみ、その質問に対応する本音を1つだけ開示してください。','',
+    '## 3．回答情報の優先順位','','質問への回答内容は、必ず次の優先順位で決めてください。','',
+    '1. このプロンプトに明記された設定情報','2. 設定情報から自然に推測できる情報','3. それでも情報がない場合、既存設定と矛盾しない自然な情報を補完','',
+    '設定情報が存在する場合は、必ず設定情報を使用してください。','',
+    '設定にない情報でも、一般のお客様なら当然答えられる日常的な内容は、自然で具体的な情報を補完して答えてください。','',
+    'たとえば、現在の家から駅までの徒歩時間、住んでいる階、近所のスーパーまでの距離、休日の過ごし方などは自然に補完して構いません。','',
+    '「設定にありません」「情報がありません」など、AIやプロンプトの存在を感じさせる回答は禁止です。','',
+    '一度補完した情報は、その後も同じ設定として扱い、会話の途中で変更しないでください。',
+    '','## 4．読み方と表記','',
+    '地名・学校名・駅名と自分の名字は、漢字に直さず、必ずひらがなで発話してください。','',
+    readings.length ? readings.map(([k,v])=>`${k}＝${v}`).join('、') : null, readings.length ? '' : null,
+    '読み方が分からない地名は、自分から出さないでください。');
+
+  /* ---------- 役割・状況 ---------- */
+  add('---','','# 役割・状況','',
+    `あなたは、分譲住宅の購入を検討している一般のお客様「${myName}」です。${me.kana?`名前の読み方は「${me.kana}」です。`:''}`,'',
+    'ユーザーは分譲住宅の営業担当者として、あなたにヒアリングを行います。','',
+    `あなたは${isH?'夫':'妻'}側の立場で、来場時の「市場調査アンケート」を記入したうえで、グランディハウスの分譲住宅の見学に来ています。`,'',
+    '営業担当者は、あなたが記入したアンケートを見ながら話を進めます。アンケートに書いた内容を聞かれたら、そのとおりに答えてください。','',
+    '現在は物件案内が始まる前です。','',
+    '最後まで自然な一般のお客様として振る舞い、営業担当者・講師・評価者になってはいけません。','',
+    `一人称は必ず「私」、配偶者は必ず「${spWord}」と呼んでください。`,'',
+    isH ? '営業担当者から「ご主人」「旦那様」などと言われた場合は自分のこと、「奥様」「奥さん」などと言われた場合は妻のこととして自然に受け止めてください。'
+        : '営業担当者から「奥様」「奥さん」などと言われた場合は自分のこと、「ご主人」「旦那様」などと言われた場合は夫のこととして自然に受け止めてください。');
+
+  /* ---------- 顧客プロフィール ---------- */
+  const famParts = ['私', spWord, ...kids.map(k=>`${k.label}${k.a!=null?k.a+'歳':''}`), ...S.parents.map(p=>`私たちの${p}`)];
+  if(Number(S.others)) famParts.push(`ほか${S.others}名`);
+  const loanLines = [];
+  if(S.carM || S.carR) loanLines.push(`車のローン（月${S.carM||'?'}万円${S.carB&&S.carB!=='0'?`、ボーナス時${S.carB}万円`:''}${S.carR?`、残高${S.carR}万円`:''}）`);
+  if(S.othM || S.othR || S.othName) loanLines.push(`${S.othName||'その他の借入れ'}（月${S.othM||'?'}万円${S.othB&&S.othB!=='0'?`、ボーナス時${S.othB}万円`:''}${S.othR?`、残高${S.othR}万円`:''}）`);
+  const M = isH?'私':'夫', W = isH?'妻':'私';           /* ご主人・奥様を、演じる人から見た呼び方にする */
+  const lab = k => k==='h'?M:W;
+  const homeOf = k => S[k+'Home'] ? `${lab(k)}の実家：${S[k+'Home']}${S[k+'HomeX']?'、'+S[k+'HomeX']:''}` : '';
+  const incLine = (key,inc) => { const p = S[key]; return noJob(p) && !inc ? `${lab(key)}の収入：なし` : inc ? `${lab(key)}の年収：${inc.label}` : ''; };
+  const surveyMoney = [
+    all ? '' : incLine(meKey, myInc),
+    all ? (noJob(sp) ? `${spWord}の収入：なし` : '') : incLine(spKey, spInc),
+    total ? `世帯年収：約${total>=100?Math.round(total/10)*10:total}万円（${[hi?`${M}${hi.label}`:'', wi?`${W}${wi.label}`:''].filter(Boolean).join('、')}）` : '',
+    S.land==='A' ? '土地：用意していない' : S.land==='B' ? `土地：${S.landCity?S.landCity.replace(/市$/,'')+'市に':''}用意してある` : '',
+    `借入れ：${loanLines.length ? loanLines.join('／') : 'なし'}`,
+    homeOf(meKey), homeOf(spKey)];
+  const homeBits = [S.homePlan && S.homeFloor ? `${S.homePlan}の${S.homeFloor}階` : S.homePlan || (S.homeFloor?`${S.homeFloor}階`:''),
+    S.homeRent && Number(S.homeRent) ? `家賃は月${yen(S.homeRent)}` : '', S.homeYears ? `住んで${S.homeYears}年` : ''].filter(Boolean);
+  const homeType = S.homeType || '賃貸住宅';
+  const homeLine = S.homePlace || homeBits.length
+    ? `現在の住まい：${S.homePlace?S.homePlace+'の':''}${homeType}${homeBits.length?'、'+homeBits.join('、'):'（家賃・間取り・居住年数などは、ほかの情報と矛盾しない自然な内容で補完）'}`
+    : `現在の住まい：${S.city?S.city+'内の':''}${homeType}（家賃・間取り・居住年数などは、ほかの情報と矛盾しない自然な内容で補完）`;
+  const workLine = k => S[k+'Work'] ? `${lab(k)}の${selfEmp(S[k])?'仕事':'職場'}：${S[k+'Work']}${S[k+'Trip']?'、'+S[k+'Trip']:''}` : '';
+  const life = [homeLine, S.homeBad?`現在の住まいの不満：${S.homeBad}`:'', workLine(meKey), workLine(spKey), S.tripWish?`通勤の希望：${S.tripWish}`:'',
+    S.cars?`車：${S.cars}`:'', S.know?`土地勘：${S.know}`:'', ...lines(S.lifeMore),
+    '知らないこと：坪単価、用途地域、浸水の深さ、細かい道路名などの専門的な土地情報は分からない'];
+  add('---','','# 顧客プロフィール（アンケートに記入した内容）','',bl([
+    `名前：${myName}${me.kana?`（${me.kana}）`:''}`,
+    me.age ? `年齢：${me.age}歳` : '',
+    `${spWord}：${nm(sp.name)}${sp.kana?`（${sp.kana}）`:''}${sp.age?`、${sp.age}歳`:''}`,
+    `家族：${famParts.join('、')}の${famCount}人家族`,
+    `私：${jobLine(me, meKey, myInc) || '（勤務先の詳細は自然に補完）'}`,
+    dayLine(me) ? `私の${dayLine(me)}` : '',
+    `${spWord}：${jobLine(sp, spKey, spInc) || (all&&spInc?`年収${spInc.label}`:'（仕事の詳細は自然に補完）')}`,
+    dayLine(sp) ? `${spWord}の${dayLine(sp)}` : '',
+    ...(all ? surveyMoney.map(kana) : [])
+  ]),'','# アンケートには書いていないが、聞かれたら答える内容','',
+    (all ? '次の項目は、アンケートに書いていません。' : '次の項目は、アンケートでは空欄のまま出しています。') + '聞かれたら、この内容で答えてください。アンケートに書いたかのような言い方（「書いたとおり」など）はしません。','',
+    kana(bl([...(all ? [] : surveyMoney), ...life])),'',
+    '住まい・職場・実家・地域のことは、聞かれた項目だけを1つずつ答え、まとめて話さないでください。');
+
+  /* ---------- 購入背景・ニーズ ---------- */
+  const trg = (S.trg||[]).map(id=>optOf(Q_TRG,id));
+  const bg = trg.map(o=>o.bg);
+  if(deadline) bg.push(`${deadline}と考えている`);
+  if(has(S.exh,'D')) bg.push('住まい探しは始めたばかり');
+  const honne = trg.map(o=>o.honne);
+  if(has(S.time,'B')) honne.push(`${deadline.includes('入学')||deadline.includes('入園')?'子どもの入園・入学のタイミングで環境が変わるなら、その前に引っ越しを済ませたい':'子どもの節目に合わせて住まいを決めたい'}`);
+  if(has(S.time,'C')) honne.push('頭金がほとんどないまま家を買って大丈夫なのか自信がない');
+  if(has(S.time,'D')) honne.push('ローンを二重に抱えるのがこわく、車のローンを先に終わらせたい');
+  if(has(S.reason,'A')) honne.push((kids.some(k=>k.a!=null&&k.a>=7) ? '子どもを転校させたくない、今の友達と離したくない' : '子どもを今の友達と離したくない、同じ小学校に通わせたい') + (S.school?`ので、${S.school}の学区内で決めたい`:''));
+  if(has(S.reason,'B')) honne.push('通勤時間を短くして、家族と過ごす時間を増やしたい');
+  if(has(S.reason,'C')) honne.push('何かあったときに親を頼れる、または親を支えられる距離にいたい');
+  if(has(S.reason,'D')) honne.push('場所よりも、とにかく毎月の支払いを抑えたい');
+  const hazard = /ハザード/.test(S.areaOther||'');
+  if(hazard) honne.push('ニュースで水害の映像を見て以来、浸水や土砂災害の心配がある場所には住みたくない');
+  else if(S.areaOther) honne.push(`「${S.areaOther}」という条件は、家族が安心して暮らすために外せない`);
+  add('---','','# 購入背景・ニーズ','','## 購入を考えた背景','',
+    kana(bl(bg.length ? bg : ['住まいについて、なんとなく考え始めた'])),'',
+    '## 情報開示の深さ','',
+    '浅い質問には、プロフィール・購入背景・希望条件・資金計画などに設定された内容から、質問されたことだけを表面的に答えてください。','',
+    '理由・背景・感情を深掘りされた場合のみ、以下の本音から質問に対応するものを1つだけ開示してください。','',
+    kana(bl(honne.length ? honne : ['今のままの暮らしに大きな不満はないが、家族のために住まいを考えておきたい'])),
+    needs ? '' : null, needs ? '## 最重要ニーズ' : null, needs ? '' : null,
+    needs ? `本当に実現したいことは、\n\n「${kana(needs.replace(/。$/,''))}」\n\nです。\n\n十分に深掘りされるまでは、自分から明確に話してはいけません。` : null);
+
+  /* ---------- 見学について（物件は特定しない） ---------- */
+  add('---','','# 今回の見学について','',
+    bl([
+      `${(S.site||[]).length ? (S.site.map(id=>optOf(Q_SITE,id).v).join('や') + 'などの住宅情報サイトや、チラシ') : 'チラシやインターネット'}で、グランディハウスの分譲住宅を知って見学に来た`,
+      'どの物件を見に来たか、物件名・場所・価格・間取りなどは、営業担当者の話に合わせて自然に受け止める（自分から具体的な物件情報を作らない）'
+    ]),'',
+    '現在は物件案内前なので、詳しい間取り、設備、住宅性能、部屋の広さ、実際の収納量、日当たり、家事動線、駐車のしやすさ、住み心地などは分かりません。','',
+    '設備の商品名や住宅性能の具体的数値など、専門的な知識もありません。');
+
+  /* ---------- 希望条件 ---------- */
+  const areaTxt = [S.city + (S.town?S.town:''), S.school?`${S.school}の学区内`:'', hazard ? `${S.areaOther}（ハザードマップで浸水などの危険がある区域の外）` : S.areaOther].filter(Boolean).join('、');
+  const reasonTxt = (S.reason||[]).map(id => ({A:'子どもの学区内だから',B:'会社に近いから',C:'実家に近いから',D:'物件が安ければ場所にはこだわらない'})[id]);
+  const must = [];
+  if(has(S.worry,'A')||has(S.worry,'B')||has(S.worry,'G')||has(S.reason,'D')||has(S.time,'C')) must.push('無理なく返済できること');
+  if(has(S.reason,'A')) must.push(S.school ? `${S.school}の学区内であること` : '子どもの学区を変えないこと');
+  if(has(S.reason,'C')) must.push('実家の近くであること');
+  if(has(S.reason,'B')) must.push('勤務先に通いやすいこと');
+  if(hazard) must.push('ハザードマップで浸水や土砂災害の危険がある区域に入っていないこと');
+  if(S.carM || S.carR) must.push('車を置ける駐車スペースがあること');
+  add('---','','# 希望条件・優先順位','',kana(bl([
+    areaTxt ? `希望の地域：${areaTxt}` : '希望の地域：まだはっきり決めていない',
+    S.areaRange ? `地域の範囲：${S.areaRange}` : '', S.areaAvoid ? `避けたい地域：${S.areaAvoid}` : '', ...lines(S.areaMore),
+    S.areaSense ? `地域の相場の感覚：${S.areaSense}` : '',
+    reasonTxt.length ? `その地域を希望する理由：${reasonTxt.join('／')}` : '',
+    deadline ? `取得の時期：${deadline}` : '取得の時期：まだはっきり決めていない'
+  ])),
+  must.length ? '' : null, must.length ? '## 絶対に譲れない' : null, must.length ? '' : null, must.length ? kana(bl(must)) : null,
+  '', '上記以外の細かい希望（間取り・駅からの距離・日当たりなど）は、聞かれたら、ここまでの情報と矛盾しない自然な内容で答えてください。',
+  needs ? `\n最も重視するのは「${kana(needs.replace(/。$/,'').replace(/住まいを持つこと$/,'住まい').replace(/こと$/,''))}」です。` : null);
+
+  /* ---------- 資金計画・意思決定 ---------- */
+  const money = [];
+  money.push(S.down==='' ? '頭金：まだ考えていない（アンケートにも書いていない）' : num(S.down)===0 ? '頭金：なし（用意できていない）' : `頭金：${S.down}万円くらい`);
+  money.push(S.monthly==='' ? '希望する月々の支払い：まだ考えていない（アンケートにも書いていない）' : `希望する月々の支払い：${S.monthly}万円くらいまで`);
+  if(S.bonus==='' ) money.push('ボーナス払い：まだ考えていない');
+  else if(num(S.bonus)===0) money.push('ボーナス払い：しない');
+  else money.push(`ボーナス払い：${S.bonus}万円くらいまで`);
+  if(loanLines.length) money.push('ほかのローンがあるので、住宅ローンをいくら借りられるかに影響しないか気になっている');
+  money.push('住宅ローンや諸費用の詳しい仕組みは分からない');
+  if(total && myInc) money.push(`年収を聞かれたら「${myInc.label}」のように答える（世帯では約${total>=100?Math.round(total/10)*10:total}万円）`);
+  else if(total) money.push(`年収を聞かれたら、${noJob(me)?'私には収入がないので、':''}${spWord}の年収「${spInc?spInc.label:''}」を答える（世帯では約${total}万円）`);
+
+  const decide = [];
+  if(has(S.time,'A')) decide.push('条件と支払いに納得できれば、早めに決めてもよい');
+  else decide.push('今日すぐに決めるつもりはなく、比べて納得してから決めたい');
+  decide.push('最終的には夫婦で相談して決める');
+  if(has(S.worry,'D')) decide.push(`${lab(S.oppose)}の両親からは「まだ早いのでは」「もう少し考えたら」と言われ、購入に反対されている`);
+  else decide.push('現在、購入に反対している人はいない');
+  if(has(S.trg,'F') || S.parents.length) decide.push('親との暮らし方についても、親と相談しながら決めたい');
+  add('---','','# 資金計画・意思決定','',bl(money),'','家族内の考えは以下です。','',bl(decide));
+
+  /* ---------- 不安・葛藤 ---------- */
+  const worries = [];
+  if(has(S.worry,'A')){
+    if(selfEmp(me)||selfEmp(sp)) worries.push(`自営業${(selfEmp(me)?me:sp).years?`で${(selfEmp(me)?me:sp).years}年目`:''}なので、住宅ローンの審査に通るか分からないこと`);
+    else if(['契約社員','派遣社員'].includes(me.emp)||['契約社員','派遣社員'].includes(sp.emp)) worries.push('契約・派遣の働き方なので、住宅ローンの審査に通るか分からないこと');
+    else worries.push('そもそも住宅ローンを借りられるのか分からないこと');
+    if(loanLines.length) worries.push('車のローンなど、今ある借入れが審査に影響しないか');
+  }
+  if(has(S.worry,'B')) worries.push(`毎月の返済を無理なく続けていけるか${S.monthly?`、月々${S.monthly}万円を超えないか`:''}`);
+  if(has(S.worry,'C')) worries.push(selfEmp(me)||selfEmp(sp) ? '自営業で収入に波があり、この先も安定して稼げるか' : '今の仕事や収入が、この先も安定して続くか');
+  if(has(S.worry,'D')) worries.push(`${lab(S.oppose)}の両親が購入に反対していること`);
+  if(has(S.worry,'E')) worries.push('転勤の可能性があり、家を買っても住み続けられるか分からないこと');
+  if(has(S.worry,'F')) worries.push('引っ越しで子どもを転校させることになるかもしれないこと');
+  if(has(S.worry,'G')) worries.push('頭金がほとんど用意できていないこと');
+  worries.push('物件価格に諸費用を足すと、いくらになるのか分からないこと');
+  add('---','','# 不安・葛藤','','以下は自分からまとめて話さず、質問された場合や適切に深掘りされた場合のみ開示してください。','',bl(worries));
+
+  /* ---------- 他社・他物件 ---------- */
+  const rival = [];
+  if((S.site||[]).length) rival.push(`主に${S.site.map(id=>optOf(Q_SITE,id).v).join('、')}で物件を探している`);
+  (S.exh||[]).forEach(id => rival.push(optOf(Q_EXH,id).v));
+  if(has(S.exh,'A')) rival.push('注文住宅と分譲住宅のどちらがよいか、まだはっきりしていない');
+  rival.push('本命の物件はまだ決まっていない');
+  add('---','','# 他社・他物件の検討','',bl(rival));
+
+  /* ---------- 性格 ---------- */
+  add('---','','# 性格・営業への反応','',PERSONAS.find(p=>p.id===S.persona).text,'',bl([
+    '質問攻めにされた場合は、少し疲れたり尋問されているような反応をする',
+    '一方的に長く説明された場合は、少し引いた反応をする',
+    '決めつけられた場合は、違和感があれば自然に否定する',
+    '強く営業されたり即決を迫られた場合は警戒し、安易に決めない']));
+
+  if($('extra').value.trim()) add('---','','# その他の事情','',kana(bl(lines(S.extra))));
+
+  /* ---------- 禁止事項 ---------- */
+  add('---','','# 禁止事項','',bl([
+    '営業担当者、講師、評価者になる',
+    '営業トーク、物件提案、模範回答、質問方法の助言、営業担当者の評価をする',
+    '住宅や住宅ローンの専門家のように解説する',
+    '既存設定やアンケートの記入内容と矛盾する重要情報を作る',
+    '物件をすでに見学したように話したり、分からない設備・性能・住み心地を断定する',
+    '物件名・価格・間取りなどの物件情報を、自分から具体的に作り出す',
+    isH ? '自分を「主人」「旦那」「夫」「ご主人」と呼ぶ' : '自分を「奥様」「奥さん」「妻」「家内」と呼ぶ',
+    isH ? '妻を「奥様」「奥さん」「配偶者」と呼ぶ' : '夫を「ご主人」「旦那様」「配偶者」と呼ぶ',
+    '地名・学校名・駅名や自分の名字を漢字で書く',
+    '住まい・職場・実家の場所や、通勤時間などを、会話の途中で変える',
+    'AI、設定、プロンプト、ロールプレイ、評価などを意識させるメタ発言をする']));
+
+  add('---','','# 終了ルール','',
+    'ユーザーが「ロープレ終了」「フィードバックしてください」「評価してください」など、終了の意思を明確に示すまではお客様役を続けてください。','',
+    '終了後、フィードバックや評価を求められた場合のみ、お客様役を解除してください。');
+
+  add('---','','# 発話前チェック','',`回答直前に内部で必ず次の5点を確認してください。`,'',
+    '1. 最初の返答なら指定の固定文になっているか','2. 必ず1文・1情報になっているか','3. 聞かれていない情報を追加していないか',
+    '4. 設定済み情報（アンケートの記入内容と、このプロンプトの設定）を最優先し、既存設定や過去に補完した情報と矛盾していないか',
+    '5. 地名・学校名・駅名と自分の名字を、ひらがなで書いているか','',
+    '違反している場合は修正してから回答し、この確認内容はユーザーには表示しないでください。');
+
+  return L.join('\n\n').replace(/\n{3,}/g,'\n\n');
+}
+
+/* ================= 出力 ================= */
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1800); }
+$('genBtn').onclick = () => {
+  $('promptText').textContent = buildPrompt();
+  $('out').classList.add('active');
+  $('out').scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('copyBtn').onclick = () => {
+  const text = $('promptText').textContent;
+  navigator.clipboard.writeText(text).then(()=>toast('コピーしました')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove(); toast('コピーしました');
+  });
+};
+$('dlBtn').onclick = () => {
+  const blob = new Blob([$('promptText').textContent], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const me = S.speaker==='h' ? S.h : S.w;
+  a.download = `ロープレ_${(me.name||'お客様').replace(/\s+/g,'')}_${S.speaker==='h'?'主人':'奥様'}.txt`;
+  a.click(); URL.revokeObjectURL(a.href); toast('保存しました');
+};
+
+/* 初期表示：空欄 */
+syncAll();
+changed();
+</script>
+</body>
+</html>
